@@ -93,7 +93,7 @@ This was not run during the take-home.
 
 ## Publication and anonymous clone evidence
 
-Repository: <https://github.com/yurii-chirkinian-amspilot/lendloop-fluence-takehome>
+Repository: <https://github.com/yuriychirkinian-personal/lendloop-fluence-takehome>
 
 The Lead completed publication verification against exact tested SHA `9bbc021edf0a715e4bcdcc95e6ff03ba0d03ddaa`:
 

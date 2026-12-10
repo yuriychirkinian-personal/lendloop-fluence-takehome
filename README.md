@@ -19,7 +19,7 @@ See:
 ## Clone and navigate
 
 ```bash
-git clone https://github.com/yurii-chirkinian-amspilot/lendloop-fluence-takehome.git
+git clone https://github.com/yuriychirkinian-personal/lendloop-fluence-takehome.git
 cd lendloop-fluence-takehome
 npm ci
 ```
