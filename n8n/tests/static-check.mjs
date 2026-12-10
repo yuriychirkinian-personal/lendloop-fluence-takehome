@@ -31,13 +31,16 @@ for (const workflow of [borrow, daily]) {
   assert.ok(!serialized.includes('_automationSecret'));
   assert.equal(workflow.nodes.some((node) => node.type === 'n8n-nodes-base.set'), false);
   for (const codeNode of workflow.nodes.filter((node) => node.type === 'n8n-nodes-base.code' && node.parameters.jsCode.includes('createHmac'))) {
-    assert.ok(codeNode.parameters.jsCode.includes('const secret = $env.AUTOMATION_SHARED_SECRET;'));
+    assert.ok(codeNode.parameters.jsCode.includes("const secret = runtimeSetting('AUTOMATION_SHARED_SECRET');"));
+    assert.ok(codeNode.parameters.jsCode.includes('const value = $vars[name];'));
+    assert.ok(codeNode.parameters.jsCode.includes('const value = $env[name];'));
     assert.ok(!codeNode.parameters.jsCode.includes('$json._automationSecret'));
     assert.ok(!codeNode.parameters.jsCode.includes('item.json?._automationSecret'));
   }
   for (const node of workflow.nodes.filter((candidate) => candidate.type === 'n8n-nodes-base.httpRequest')) {
     assert.equal(node.typeVersion, 4.5);
     assert.equal(node.parameters.method, 'POST');
+    assert.match(node.parameters.url, /\$vars\.CONVEX_AUTOMATION_BASE_URL \|\| \$env\.CONVEX_AUTOMATION_BASE_URL/);
     assert.equal(node.parameters.contentType, 'raw');
     assert.equal(node.parameters.rawContentType, 'application/json');
     assert.equal(node.parameters.body, '={{ $json.body }}');
@@ -58,7 +61,7 @@ for (const workflow of [borrow, daily]) {
 }
 
 const webhook = borrow.nodes.find((node) => node.type === 'n8n-nodes-base.webhook');
-assert.equal(webhook.typeVersion, 2.3);
+assert.equal(webhook.typeVersion, 2.1);
 assert.equal(webhook.parameters.httpMethod, 'POST');
 assert.equal(webhook.parameters.path, 'lendloop-borrow-request');
 assert.equal(webhook.parameters.responseMode, 'lastNode');
@@ -68,7 +71,7 @@ for (const seam of ['getBinaryDataBuffer', "headers['content-type'] !== 'applica
 const borrowVerificationOffsets = {
   headers: borrowCode.indexOf("if (typeof signatureHeader !== 'string'"),
   freshness: borrowCode.indexOf('if (Math.abs(now - timestamp) > 300)'),
-  configuration: borrowCode.indexOf('const secret = $env.AUTOMATION_SHARED_SECRET;'),
+  configuration: borrowCode.indexOf("const secret = runtimeSetting('AUTOMATION_SHARED_SECRET');"),
   bodyRead: borrowCode.indexOf("getBinaryDataBuffer(0, 'data')"),
   bodyLimit: borrowCode.indexOf('rawBody.length > 65536'),
   hash: borrowCode.indexOf("const bodyHash = createHash('sha256').update(rawBody)"),
@@ -78,6 +81,10 @@ const orderedBorrowOffsets = Object.values(borrowVerificationOffsets);
 assert.ok(orderedBorrowOffsets.every((offset, index) => index === 0 || orderedBorrowOffsets[index - 1] < offset), `borrow verification order: ${JSON.stringify(borrowVerificationOffsets)}`);
 assert.ok(borrowCode.indexOf('timingSafeEqual') < borrowCode.indexOf('JSON.parse(rawText)'), 'signature check must precede workflow JSON parsing');
 assert.equal(focusedEvidence.exportedNodeSourceSha256, createHash('sha256').update(borrowCode).digest('hex'));
+assert.deepEqual(focusedEvidence.runtimeConfigurationBoundary, {
+  environmentAccess: 'denied sentinel',
+  projectVariableFallback: 'accepted without secret in workflow data',
+});
 assert.deepEqual(focusedEvidence.missingConfigurationBoundary, {
   result: 'rejected',
   rejectionCode: 'LENDLOOP_REJECTED:AUTOMATION_NOT_CONFIGURED',
@@ -119,6 +126,8 @@ for (const seam of [
   "nodeName = 'Verify Raw Event and Sign Write-back'",
   'new AsyncFunction',
   "'$env'",
+  "'$vars'",
+  'deniedEnv',
   '{ AUTOMATION_SHARED_SECRET: secret }',
   'FAIL_IF_CALLED_RAW_BODY_SENTINEL',
   "missingConfigurationRejection, 'LENDLOOP_REJECTED:AUTOMATION_NOT_CONFIGURED'",
@@ -138,7 +147,7 @@ const schedule = daily.nodes.find((node) => node.type === 'n8n-nodes-base.schedu
 assert.equal(schedule.typeVersion, 1.4);
 assert.deepEqual(schedule.parameters.rule.interval, [{ field: 'cronExpression', expression: '0 0 * * *' }]);
 const dailyCode = daily.nodes.filter((node) => node.type === 'n8n-nodes-base.code').map((node) => node.parameters.jsCode).join('\n');
-assert.equal((dailyCode.match(/const secret = \$env\.AUTOMATION_SHARED_SECRET;/g) ?? []).length, 2);
+assert.equal((dailyCode.match(/const secret = runtimeSetting\('AUTOMATION_SHARED_SECRET'\);/g) ?? []).length, 2);
 assert.ok(borrowCode.includes("body: outboundRawBody") && borrowCode.includes("'X-LendLoop-Signature': outboundSignature"));
 assert.ok(dailyCode.includes("body: rawBody") && dailyCode.includes("'X-LendLoop-Signature': signature"));
 for (const seam of ['overdue-scan:', "type: 'overdue.scan.request'", "payload: {}", "['loanId', 'recipientProfileId', 'toolName', 'endDate']", 'overdue-reminder:', "type: 'overdue.reminder.persist'"]) assert.ok(dailyCode.includes(seam), seam);

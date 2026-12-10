@@ -15,11 +15,11 @@ Docker Compose pins n8n `3.5.6` and image digest:
 sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03
 ```
 
-The exported node versions were checked against that image: Webhook `2.3`, Code `2`, HTTP Request `4.5`, and Schedule Trigger `1.4`.
+The exports use Webhook `2.1`, Code `2`, HTTP Request `4.5`, and Schedule Trigger `1.4`. Webhook `2.1` is intentionally selected from the pinned image's supported version set so imports also open on maintained n8n instances that do not yet ship Webhook `2.3`; the raw-body path is exercised by the Docker integration.
 
 ### Raw-body behavior in 3.5.6
 
-Webhook `2.3` with **Raw Body** enabled exposes `req.rawBody` as binary data. The verification Code node validates metadata and `Content-Encoding`, strict signing headers, inclusive ±300-second freshness, and `AUTOMATION_SHARED_SECRET` configuration before calling `getBinaryDataBuffer(0, "data")`. Missing configuration therefore rejects with `AUTOMATION_NOT_CONFIGURED` without a body read. It then accepts only 1 through 65,536 raw bytes inclusive, hashes those exact bytes, decodes the supplied lowercase hex digest, and uses Node's `timingSafeEqual` on the two 32-byte values. It rejects any `Content-Encoding` header because n8n decompresses encoded requests before exposing `req.rawBody`; the candidate Convex boundary enforces the same no-encoding and verification order.
+Webhook `2.1` with **Raw Body** enabled exposes `req.rawBody` as binary data in the pinned runtime. The verification Code node validates metadata and `Content-Encoding`, strict signing headers, inclusive ±300-second freshness, and `AUTOMATION_SHARED_SECRET` configuration before calling `getBinaryDataBuffer(0, "data")`. Missing configuration therefore rejects with `AUTOMATION_NOT_CONFIGURED` without a body read. It then accepts only 1 through 65,536 raw bytes inclusive, hashes those exact bytes, decodes the supplied lowercase hex digest, and uses Node's `timingSafeEqual` on the two 32-byte values. It rejects any `Content-Encoding` header because n8n decompresses encoded requests before exposing `req.rawBody`; the candidate Convex boundary enforces the same no-encoding and verification order.
 
 n8n's HTTP boundary parses `application/json` before starting the workflow. Therefore malformed JSON is rejected by n8n itself with HTTP 422 and no execution or side effect. For parseable JSON, the workflow verifies raw-byte HMAC and freshness before its own `JSON.parse` and before any Convex call. The deterministic focused test executes the actual exported Code-node source at controlled receiver deltas of exactly ±300 and ±301 seconds. The Docker harness separately uses sender offsets of ±3600 seconds only as safely beyond-window network rejection evidence; it makes no receiver-observed boundary claim.
 
@@ -45,7 +45,16 @@ Required n8n values:
 | `N8N_WEBHOOK_BASE_URL` | Origin Convex uses for `/webhook/lendloop-borrow-request`. |
 | `GENERIC_TIMEZONE` | Keep `UTC` to match reminder-date derivation. |
 
-Each signing Code node reads `$env.AUTOMATION_SHARED_SECRET` locally. The task-runner source check confirms that n8n 3.5.6 detects `$env` usage and requests the environment provider state. No workflow item receives `_automationSecret` or any other secret field. A signing node returns only the exact raw request body and three required HTTP headers; it never returns the secret. Workflow settings disable saved success, error, and manual payload data. The URL remains an environment expression in each HTTP Request node. For a real production release, use per-direction secrets and an external secrets integration or reviewed custom signing node.
+Each signing Code node reads `AUTOMATION_SHARED_SECRET` from an n8n project variable first and then falls back to the self-hosted `$env` value. HTTP Request URLs apply the same project-variable-first fallback for `CONVEX_AUTOMATION_BASE_URL`. Access-denied errors from `$env` are caught locally, so n8n Cloud or a self-hosted instance with `N8N_BLOCK_ENV_ACCESS_IN_NODE=true` works when both project variables are configured. The focused test executes the exported code with an environment-access-denied sentinel and proves the project-variable path succeeds.
+
+For the pinned self-hosted Compose runtime, environment fallback is enabled and no project-variable setup is required. For an instance where environment access is denied, create these two variables in **Settings → Variables** before importing or running the workflows:
+
+| n8n variable | Value |
+|---|---|
+| `AUTOMATION_SHARED_SECRET` | The same long HMAC secret configured in Convex. |
+| `CONVEX_AUTOMATION_BASE_URL` | The Convex HTTP action origin, without a route or trailing slash. |
+
+No workflow item receives `_automationSecret` or any other secret field. A signing node returns only the exact raw request body and three required HTTP headers; it never returns the secret. Workflow settings disable saved success, error, and manual payload data. Neither concrete value is embedded in the exported JSON. For a hardened production release, prefer self-hosted environment/external-secret injection, per-direction secrets, or a reviewed custom signing node.
 
 ## Start and import
 

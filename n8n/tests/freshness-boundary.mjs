@@ -12,7 +12,12 @@ assert.equal(verifierNode.type, 'n8n-nodes-base.code');
 const exportedSource = verifierNode.parameters.jsCode;
 const sourceSha256 = createHash('sha256').update(exportedSource).digest('hex');
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-const executeExportedNode = new AsyncFunction('$input', '$env', 'Buffer', 'require', 'Date', exportedSource);
+const executeExportedNode = new AsyncFunction('$input', '$env', '$vars', 'Buffer', 'require', 'Date', exportedSource);
+const deniedEnv = new Proxy({}, {
+  get() {
+    throw new Error('access to env vars denied');
+  },
+});
 
 const receiverNowUnixSeconds = 1735689600;
 const secret = 'lendloop-test-secret';
@@ -85,6 +90,7 @@ for (const testCase of cases) {
     const output = await executeExportedNode.call(
       executionContext,
       { first: () => item },
+      deniedEnv,
       { AUTOMATION_SHARED_SECRET: secret },
       Buffer,
       restrictRequire,
@@ -142,6 +148,7 @@ try {
       },
     },
     { first: () => missingConfigurationItem },
+    deniedEnv,
     {},
     Buffer,
     restrictRequire,
@@ -160,6 +167,10 @@ const summary = {
   nodeName,
   exportedNodeSourceSha256: sourceSha256,
   controlledVerifierClock: true,
+  runtimeConfigurationBoundary: {
+    environmentAccess: 'denied sentinel',
+    projectVariableFallback: 'accepted without secret in workflow data',
+  },
   missingConfigurationBoundary: {
     result: 'rejected',
     rejectionCode: missingConfigurationRejection,

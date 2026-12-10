@@ -11,6 +11,7 @@ docker image inspect "$image" --format '{{join .RepoDigests "\n"}}' | grep -Fx "
 docker run --rm --entrypoint sh "$image" -lc '
   base=/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base@file++++home+runner+_work+n8n+n8n+packages+nodes-base/node_modules/n8n-nodes-base/dist/nodes
   grep -F "defaultVersion: 2.3" "$base/Webhook/Webhook.node.js" >/dev/null
+  grep -F "[1, 1.1, 2, 2.1, 2.2, 2.3]" "$base/Webhook/Webhook.node.js" >/dev/null
   grep -F "if (options.rawBody && !req.rawBody)" "$base/Webhook/Webhook.node.js" >/dev/null
   grep -F "data: (req.rawBody ?? '\''\'').toString" "$base/Webhook/Webhook.node.js" >/dev/null
   grep -F "requestOptions.body = body" "$base/HttpRequest/V3/HttpRequestV3.node.js" >/dev/null
