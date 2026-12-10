@@ -10,6 +10,7 @@ The locally executable gate passes: lint, strict typecheck, 35/35 tests, product
 
 See:
 
+- [`docs/PROJECT_HANDOFF_UK.md`](docs/PROJECT_HANDOFF_UK.md) — актуальний файл передачі проєкту, доступи, topology, перевірки та подальші кроки;
 - [`docs/final-report.md`](docs/final-report.md) — concise requirement status and remaining blockers;
 - [`docs/qa-test-report.md`](docs/qa-test-report.md) — commands, counts, hashes, and manual browser plan;
 - [`docs/production-notes.md`](docs/production-notes.md) — production topology and controls; the later Railway demo status is recorded in the final report;
