@@ -6,13 +6,13 @@ The assignment source of truth is [`docs/master-brief.md`](docs/master-brief.md)
 
 ## Current status
 
-The locally executable gate passes: lint, strict typecheck, 35/35 tests, production build, anonymous Convex preparation, and fresh n8n 3.5.6 import/execution have recorded evidence. **Full acceptance remains BLOCKED** because real Clerk/provider credentials and a browser runtime were unavailable. Hosted Convex-to-real-n8n, interactive account-backed Convex initialization, staging, and production are **NOT RUN / NOT DEPLOYED**. Local Docker automation evidence uses `n8n/tests/mock-convex.mjs` and is not a live integration claim.
+The locally executable gate passes: lint, strict typecheck, 35/35 tests, production build, anonymous Convex preparation, and fresh n8n 3.5.6 import/execution have recorded evidence. A post-handover Railway demo is live at <https://lendloop-web-production.up.railway.app> with self-hosted Convex/Postgres and an accountless Clerk development instance; an independent browser smoke test passed sign-in, dashboard/profile initialization, listing creation, and public-catalog visibility. **Full acceptance remains BLOCKED** until the complete live browser matrix is reconciled. Hosted Convex-to-real-n8n and interactive account-backed Convex initialization remain **NOT RUN**. The Railway deployment is a working demo, not a hardened production release: Clerk still uses development keys and n8n is not deployed there.
 
 See:
 
 - [`docs/final-report.md`](docs/final-report.md) — concise requirement status and remaining blockers;
 - [`docs/qa-test-report.md`](docs/qa-test-report.md) — commands, counts, hashes, and manual browser plan;
-- [`docs/production-notes.md`](docs/production-notes.md) — production topology and controls not yet deployed;
+- [`docs/production-notes.md`](docs/production-notes.md) — production topology and controls; the later Railway demo status is recorded in the final report;
 - [`docs/agent-process.md`](docs/agent-process.md) — factual multi-agent chronology, findings, and skills evidence;
 - [`docs/architecture.md`](docs/architecture.md) and the [approved automation contract](orchestration/handoffs/developer-phase4-automation-contract.md) — technical boundaries.
 

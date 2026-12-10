@@ -110,3 +110,16 @@ This evidence closes `DEL-14` for the exact published/tested commit. It does not
 The publication-closeout documentation commit containing this report is necessarily newer than `9bbc021` and has **not** been represented as clone-tested. After pushing the closeout commit, the Lead must verify that public `refs/heads/main` and a new anonymous HTTPS clone both resolve to the resulting closeout SHA.
 
 Do not mark the full product PASS unless the external browser prerequisites are genuinely supplied and executed. Publication alone does not clear the 23 live-browser rows.
+
+## Post-handover Railway demo deployment
+
+After the original handover, the owner authorized a new Railway project and live demo deployment:
+
+- application: <https://lendloop-web-production.up.railway.app>;
+- Railway services: `lendloop-web`, `convex-backend`, `convex-dashboard`, and `Postgres`;
+- deployed source: public repository `main`, beginning with production-start commit `c65af00413dfbed4ce2f02ecd711dfbe0fb9b4c4`;
+- browser smoke: accountless Clerk sign-in, `/dashboard`, Convex profile initialization, listing creation, and public catalog projection passed;
+- backend smoke: hosted `tools.publicAvailable` query passed and returned the created fictional demo listing;
+- service state: all four Railway services reported `SUCCESS`, and the public application returned HTTP 200.
+
+This is a **working demo deployment**, not a hardened production acceptance. Clerk uses temporary development keys with provider usage limits. The complete browser acceptance matrix has not been reconciled, n8n is not deployed in the Railway project, hosted Convex-to-real-n8n remains **NOT RUN**, and interactive account-backed Convex initialization remains **NOT RUN**. Historical QA and Reviewer reports above remain unchanged and describe the evidence available at their recorded times.
