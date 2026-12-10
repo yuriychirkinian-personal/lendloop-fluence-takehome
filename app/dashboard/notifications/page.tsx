@@ -11,20 +11,21 @@ const labels = {
   overdue_reminder: "Overdue reminder",
 } as const;
 
+const icons = { borrow_created: "↗", borrow_approved: "✓", borrow_declined: "×", borrow_returned: "↺", overdue_reminder: "!" } as const;
+
 export default function NotificationsPage() {
   const notifications = useQuery(api.notifications.mine, {});
   return (
     <>
-      <h1>Notifications</h1>
-      <p className="muted">Notifications appear here after the required automation workflows persist them.</p>
-      {notifications === undefined ? <p className="notice">Loading notifications…</p> : null}
-      {notifications?.length === 0 ? <p className="notice">No notifications yet.</p> : null}
-      <div className="grid">
+      <section className="dashboard-heading"><div><span className="eyebrow muted-eyebrow">What&apos;s happening</span><h1>Activity</h1><p>Updates about requests, approvals, returns, and reminders appear here.</p></div><div className="availability-pill"><span />{notifications?.length ?? "—"} updates</div></section>
+      {notifications === undefined ? <p className="notice">Loading activity…</p> : null}
+      {notifications?.length === 0 ? <div className="empty-state"><span>◌</span><h2>All quiet for now</h2><p>Your latest LendLoop activity will collect here.</p></div> : null}
+      <div className="activity-list">
         {notifications?.map((notification) => (
-          <article className="card" key={notification.notificationId}>
-            <h2>{labels[notification.kind]}</h2>
-            <p>{notification.toolName}</p>
-            <p className="muted">{new Date(notification.createdAt).toLocaleString()}</p>
+          <article className="activity-item" key={notification.notificationId}>
+            <span className="activity-icon">{icons[notification.kind]}</span>
+            <div><h2>{labels[notification.kind]}</h2><p>{notification.toolName}</p></div>
+            <time>{new Date(notification.createdAt).toLocaleString()}</time>
           </article>
         ))}
       </div>
