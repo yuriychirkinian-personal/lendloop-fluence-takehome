@@ -123,3 +123,19 @@ After the original handover, the owner authorized a new Railway project and live
 - service state: all four Railway services reported `SUCCESS`, and the public application returned HTTP 200.
 
 This is a **working demo deployment**, not a hardened production acceptance. Clerk uses temporary development keys with provider usage limits. The complete browser acceptance matrix has not been reconciled, n8n is not deployed in the Railway project, hosted Convex-to-real-n8n remains **NOT RUN**, and interactive account-backed Convex initialization remains **NOT RUN**. Historical QA and Reviewer reports above remain unchanged and describe the evidence available at their recorded times.
+
+## Subsequent hosted n8n deployment
+
+The preceding paragraph records the state at the time of the original Railway demo. A later owner-directed continuation added a persistent self-hosted n8n `3.5.6` Railway service at <https://lendloop-n8n-production.up.railway.app> and retained all signing and encryption values outside Git, workflow JSON, and execution evidence.
+
+Hosted positive-path evidence subsequently passed:
+
+- both workflows imported and published from the reviewed JSON exports;
+- the daily workflow made a real signed request to the Railway self-hosted Convex `CONVEX_SITE_ORIGIN` and completed without workflow errors;
+- a fictional Clerk borrower created a real future `Demo drill` request in the deployed web application;
+- hosted Convex delivered the signed event to the published n8n webhook;
+- n8n validated the event and returned a signed write-back to hosted Convex;
+- the listing owner observed the resulting `borrow_created` notification in the deployed Activity page;
+- all five Railway services reported healthy after configuration.
+
+This closes the former **hosted Convex-to-real-n8n NOT RUN** limitation for the exercised positive borrow and daily-scan paths only. It does not retroactively change historical QA/Reviewer artifacts, prove the full hosted negative/retry/terminal matrix, upgrade Clerk development keys, or constitute hardened production acceptance.

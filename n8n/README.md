@@ -38,7 +38,7 @@ Required n8n values:
 | Variable | Purpose |
 |---|---|
 | `AUTOMATION_SHARED_SECRET` | Same long random HMAC secret configured in the selected Convex backend. |
-| `CONVEX_AUTOMATION_BASE_URL` | Convex HTTP action origin ending in `.convex.site`, with no route or trailing slash. |
+| `CONVEX_AUTOMATION_BASE_URL` | Convex HTTP action origin with no trailing slash. Hosted Convex commonly uses `.convex.site`; the Railway self-hosted backend uses `CONVEX_SITE_ORIGIN`, which ends in `/http`. |
 | `N8N_ENCRYPTION_KEY` | Long random local n8n encryption key. Keep it stable for the volume. |
 | `N8N_HOST`, `N8N_PORT`, `N8N_PROTOCOL` | Local n8n listener settings. |
 | `N8N_EDITOR_BASE_URL` | Browser-facing editor origin. |
@@ -52,9 +52,23 @@ For the pinned self-hosted Compose runtime, environment fallback is enabled and 
 | n8n variable | Value |
 |---|---|
 | `AUTOMATION_SHARED_SECRET` | The same long HMAC secret configured in Convex. |
-| `CONVEX_AUTOMATION_BASE_URL` | The Convex HTTP action origin, without a route or trailing slash. |
+| `CONVEX_AUTOMATION_BASE_URL` | The Convex HTTP action origin without a trailing slash. Use the deployment's `CONVEX_SITE_ORIGIN`; for the Railway self-hosted service this includes `/http`. |
 
 No workflow item receives `_automationSecret` or any other secret field. A signing node returns only the exact raw request body and three required HTTP headers; it never returns the secret. Workflow settings disable saved success, error, and manual payload data. Neither concrete value is embedded in the exported JSON. For a hardened production release, prefer self-hosted environment/external-secret injection, per-direction secrets, or a reviewed custom signing node.
+
+## Hosted Railway demo
+
+A self-hosted n8n `3.5.6` service is deployed at <https://lendloop-n8n-production.up.railway.app> with a persistent Railway volume. Both workflows were imported and published using environment-injected configuration, so no paid n8n Variables feature is required. The matching secret and public n8n origin were configured in the self-hosted Convex deployment.
+
+Hosted smoke evidence includes:
+
+- manual execution of the daily overdue workflow against the real Railway Convex HTTP origin with zero workflow errors;
+- a fictional borrower creating a real `Demo drill` request through the deployed web application;
+- Convex delivering the signed event to the hosted production webhook;
+- n8n verifying it and making the signed Convex write-back;
+- the tool owner observing the resulting `borrow_created` notification in the deployed Activity page.
+
+This is a demo integration, not hardened production acceptance. Owner credentials and signing/encryption values remain outside Git and workflow JSON.
 
 ## Start and import
 

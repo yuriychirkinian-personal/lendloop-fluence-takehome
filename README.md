@@ -6,7 +6,7 @@ The assignment source of truth is [`docs/master-brief.md`](docs/master-brief.md)
 
 ## Current status
 
-The locally executable gate passes: lint, strict typecheck, 35/35 tests, production build, anonymous Convex preparation, and fresh n8n 3.5.6 import/execution have recorded evidence. A post-handover Railway demo is live at <https://lendloop-web-production.up.railway.app> with self-hosted Convex/Postgres and an accountless Clerk development instance; an independent browser smoke test passed sign-in, dashboard/profile initialization, listing creation, and public-catalog visibility. **Full acceptance remains BLOCKED** until the complete live browser matrix is reconciled. Hosted Convex-to-real-n8n and interactive account-backed Convex initialization remain **NOT RUN**. The Railway deployment is a working demo, not a hardened production release: Clerk still uses development keys and n8n is not deployed there.
+The locally executable gate passes: lint, strict typecheck, 35/35 tests, production build, anonymous Convex preparation, and fresh n8n 3.5.6 import/execution have recorded evidence. A post-handover Railway demo is live at <https://lendloop-web-production.up.railway.app> with self-hosted Convex/Postgres, self-hosted n8n at <https://lendloop-n8n-production.up.railway.app>, and an accountless Clerk development instance. Browser smoke passed sign-in, dashboard/profile initialization, listing creation, public-catalog visibility, a real fictional borrow request, signed Convex-to-n8n delivery, signed n8n-to-Convex write-back, and owner-visible activity notification. The hosted daily workflow also completed a real Convex scan without workflow errors. **Full acceptance remains BLOCKED** until the complete live browser matrix is reconciled. The Railway deployment is a working demo, not a hardened production release: Clerk still uses development keys and the complete negative/retry/terminal hosted automation matrix has not been rerun against live services.
 
 See:
 
@@ -102,7 +102,7 @@ Docker Compose pins self-hosted n8n 3.5.6 by image digest. After creating an ign
 docker compose --env-file .env up -d n8n
 ```
 
-Import, publish, environment, raw-body, retry, manual-execution, and test instructions are in [`n8n/README.md`](n8n/README.md). The workflow verification evidence uses a test-only mock Convex HTTP boundary and does not claim a live Clerk/Convex integration or production deployment.
+Import, publish, environment, raw-body, retry, manual-execution, and test instructions are in [`n8n/README.md`](n8n/README.md). The committed Docker evidence still uses a test-only mock Convex HTTP boundary; a separate post-handover Railway smoke subsequently exercised the real hosted Convex and n8n services.
 
 The authenticated dashboard shell calls the no-argument `profiles.ensureCurrent` mutation after Clerk authentication and waits for it before protected queries. No profile subject, role, trusted flag, tool owner, loan status, or availability value comes from browser authority.
 
@@ -128,7 +128,7 @@ Use three Clerk development accounts containing no real names, contact details, 
 4. As `demo-user-b`, request `Demo drill` for a future inclusive UTC range. Verify own-tool and invalid-date requests are rejected.
 5. As `demo-user-a`, use Incoming requests to approve or decline, then mark an approved loan returned. My requests and Incoming requests remain separately scoped.
 6. As `demo-admin`, view all loans, mark a listing's lender Trusted, and remove another user's listing. A normal user receives no admin controls and direct Convex calls still reject.
-7. The Notifications route is expected to be empty until the Phase 4 n8n workflows persist mock notifications; do not insert fake provider evidence.
+7. The Notifications route remains empty until the n8n workflow persists an in-app notification; the hosted Railway smoke now contains a fictional `borrow_created` notification produced by the real signed workflow path.
 
 This setup is deliberately manual so no Clerk subject, credential, or personal fixture is committed.
 
